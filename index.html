@@ -6,11 +6,12 @@
   <meta name="theme-color" content="#142438">
   <title>Volleyball Tracker</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="tracker-data.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
 <main>
-  <header><span class="eyebrow">COURTSIDE STATS</span><h1>Volleyball Tracker</h1><p>Record every swing.</p></header>
+  <header><span class="eyebrow">COURTSIDE STATS</span><h1>Volleyball Tracker</h1><p>Record every swing.</p><a class="page-link" href="enoch.html">Enoch’s profile</a></header>
   <section class="controls" aria-label="Game controls">
     <label for="game">Current game</label>
     <div class="line"><select id="game"></select><button id="add-game" class="primary">+ Game</button></div>
@@ -24,7 +25,11 @@
   </section>
   <div class="section-heading"><h2>Players</h2><span id="player-count"></span></div>
   <div id="players"></div>
-  <form id="player-form" class="line"><input id="player-name" aria-label="Player name" placeholder="Player name" maxlength="60" required><button class="primary" type="submit">+ Player</button></form>
+  <form id="player-form" class="line"><input id="player-name" aria-label="New player name" placeholder="New player name" maxlength="60" required><button class="primary" type="submit">+ New player</button></form>
+  <form id="profile-form" class="line" hidden>
+    <select id="player-profile" aria-label="Saved player" required></select>
+    <button id="add-profile" type="submit" disabled>Add saved player</button>
+  </form>
   <section class="exports">
     <h2>Export results</h2>
     <label for="export-scope">Include</label>
@@ -40,7 +45,7 @@
   <form id="edit-form">
     <h2>Edit player</h2>
     <p class="hint" id="edit-game"></p>
-    <label for="edit-name">Player name</label><input id="edit-name" maxlength="60" required>
+    <label for="edit-name">Player name in this game</label><input id="edit-name" maxlength="60" required>
     <div class="edit-grid">
       <div><label for="edit-k">Kills</label><input id="edit-k" type="number" inputmode="numeric" min="0" step="1" required></div>
       <div><label for="edit-e">Errors</label><input id="edit-e" type="number" inputmode="numeric" min="0" step="1" required></div>

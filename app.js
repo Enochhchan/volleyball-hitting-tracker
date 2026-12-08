@@ -1,41 +1,6 @@
 'use strict';
-const KEY = 'volleyball-tracker-v1';
-const $ = id => document.getElementById(id);
-const zero = () => ({k:0,e:0,a:0});
-const newId = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-const enoch = () => ({id:newId(),name:"Enoch",fixed:true});
-function initialState() {
-  const id = newId();
-  return {games:[{id,name:'Game 1',players:[enoch()],stats:{}}], active:id, history:[]};
-}
-let storageWarning = false;
-function load() {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) {
-      const saved = JSON.parse(raw);
-      if (Array.isArray(saved.games) && saved.games.some(g=>g.id===saved.active)) {
-        saved.history = Array.isArray(saved.history) ? saved.history : [];
-        for (const g of saved.games) {
-          if (!Array.isArray(g.players)) g.players = (saved.players || []).map(p=>({...p}));
-          let first = g.players.find(p=>p.name.trim().toLowerCase()==='enoch');
-          if (!first) first=enoch();
-          first.name='Enoch'; first.fixed=true;
-          g.players=[first,...g.players.filter(p=>p.id!==first.id)];
-        }
-        delete saved.players;
-        return saved;
-      }
-    }
-  } catch (err) { storageWarning = true; }
-  return initialState();
-}
 let state = load();
 const current = () => state.games.find(g=>g.id===state.active);
-const stats = (game,id) => game.stats[id] || zero();
-const add = (a,b) => ({k:a.k+b.k,e:a.e+b.e,a:a.a+b.a});
-const percentage = s => s.a ? ((s.k-s.e)/s.a).toFixed(3) : '';
-const displayPct = s => percentage(s) || '—';
 function notify(message='') {
   $('status').textContent = storageWarning ? `${message} Browser storage unavailable; export before closing.`.trim() : message;
 }
@@ -57,6 +22,11 @@ function undo() {
   if(game) {
     if(event.kind==='reset') game.stats=event.before;
     else if(event.kind==='remove') {
+      const replacement = game.players.findIndex(player=>player.profileId===event.player.profileId);
+      if(replacement!==-1) {
+        delete game.stats[game.players[replacement].id];
+        game.players.splice(replacement,1);
+      }
       game.players.splice(event.index,0,event.player);
       game.stats[event.player.id]=event.before;
     }
@@ -84,6 +54,28 @@ function updateNumbers() {
   }
   $('undo').disabled=!state.history.length;
 }
+function rosterHasName(name) {
+  return current().players.some(player=>player.name.toLowerCase()===name.toLowerCase());
+}
+function availableProfiles() {
+  const rosterProfiles = new Set(current().players.map(player=>player.profileId));
+  return state.profiles.filter(profile=>!rosterProfiles.has(profile.id) && !rosterHasName(profile.name));
+}
+function renderProfiles() {
+  const select = $('player-profile');
+  const profiles = availableProfiles();
+  const options = profiles.map(profile=>{
+    const sameName = state.profiles.filter(other=>other.name.toLowerCase()===profile.name.toLowerCase());
+    if (sameName.length === 1) return new Option(profile.name,profile.id);
+    const game = state.games.find(game=>game.id===profile.gameId);
+    const number = sameName.indexOf(profile)+1;
+    const label = game ? `${profile.name} (${game.name}, #${number})` : `${profile.name} (#${number})`;
+    return new Option(label,profile.id);
+  });
+  select.replaceChildren(new Option('Select a saved player',''),...options);
+  $('profile-form').hidden = profiles.length === 0;
+  $('add-profile').disabled = true;
+}
 function render() {
   $('game').replaceChildren(...state.games.map(g=>new Option(g.name,g.id)));
   $('game').value=state.active;
@@ -109,13 +101,25 @@ function render() {
     }
     card.append(actions);$('players').append(card);
   }
-  updateNumbers();
+  renderProfiles(); updateNumbers();
+}
+function addRosterPlayer(profile) {
+  current().players.push(rosterPlayer(profile));
+  save(); render(); notify(`Added ${profile.name}.`);
 }
 $('player-form').onsubmit=event=>{
   event.preventDefault(); const input=$('player-name'); const name=input.value.trim();
   if(!name)return;
-  if(current().players.some(p=>p.name.toLowerCase()===name.toLowerCase())) {notify('A player with that name already exists.');return;}
-  current().players.push({id:newId(),name});input.value='';input.blur();save();render();notify(`Added ${name}.`);
+  if(rosterHasName(name)) {notify('A player with that name already exists.');return;}
+  const profile={id:newId(),name,gameId:current().id};
+  state.profiles.push(profile);
+  input.value='';input.blur();addRosterPlayer(profile);
+};
+$('player-profile').onchange=()=>{$('add-profile').disabled=!$('player-profile').value;};
+$('profile-form').onsubmit=event=>{
+  event.preventDefault();
+  const profile=availableProfiles().find(profile=>profile.id===$('player-profile').value);
+  if(profile) addRosterPlayer(profile);
 };
 $('add-game').onclick=()=>{
   const name=prompt('Game name or opponent:',`Game ${state.games.length+1}`);

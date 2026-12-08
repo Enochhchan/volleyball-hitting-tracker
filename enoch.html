@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142438">
+  <title>Enoch | Volleyball Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="tracker-data.js" defer></script>
+  <script src="enoch.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <a class="page-link" href="index.html">← Back to tracker</a>
+    <h1>Enoch</h1>
+  </header>
+  <section aria-labelledby="game-log-heading">
+    <div class="section-heading"><h2 id="game-log-heading">Game log</h2><span id="game-count"></span></div>
+    <p id="log-status" class="empty" role="status" hidden></p>
+    <table id="game-log" class="game-log" aria-labelledby="game-log-heading" hidden>
+      <thead>
+        <tr><th scope="col">Game</th><th scope="col">Kills</th><th scope="col">Errors</th><th scope="col">Attempts</th><th scope="col">Hitting %</th></tr>
+      </thead>
+      <tbody id="game-log-rows"></tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>
