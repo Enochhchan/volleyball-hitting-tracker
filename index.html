@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142438">
+  <title>Volleyball Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<main>
+  <header><span class="eyebrow">COURTSIDE STATS</span><h1>Volleyball Tracker</h1><p>Record every swing.</p></header>
+  <section class="controls" aria-label="Game controls">
+    <label for="game">Current game</label>
+    <div class="line"><select id="game"></select><button id="add-game" class="primary">+ Game</button></div>
+    <div class="line"><button id="rename-game">Rename game</button><button id="undo" disabled>↶ Undo</button><button id="reset" class="reset">Reset stats</button></div>
+  </section>
+  <section class="team" aria-label="Team totals">
+    <div><span>Team hitting %</span><strong id="team-pct">—</strong></div>
+    <div><span>Kills</span><strong id="team-k">0</strong></div>
+    <div><span>Errors</span><strong id="team-e">0</strong></div>
+    <div><span>Attempts</span><strong id="team-a">0</strong></div>
+  </section>
+  <div class="section-heading"><h2>Players</h2><span id="player-count"></span></div>
+  <div id="players"></div>
+  <form id="player-form" class="line"><input id="player-name" aria-label="Player name" placeholder="Player name" maxlength="60" required><button class="primary" type="submit">+ Player</button></form>
+  <section class="exports">
+    <h2>Export results</h2>
+    <label for="export-scope">Include</label>
+    <select id="export-scope"><option value="current">Current game</option><option value="all">All games</option><option value="combined">Combined player totals</option></select>
+    <div class="line"><button id="copy" class="primary">Copy to Sheets</button><button id="csv">Export CSV</button></div>
+    <p class="hint">Paste into cell A1 in Google Sheets. Combined hitting % uses total kills, errors and attempts.</p>
+    <textarea id="fallback" hidden readonly aria-label="Results to copy manually"></textarea>
+  </section>
+  <p id="status" role="status" aria-live="polite"></p>
+  <footer>Stats are saved on this browser only. Export regularly to keep a backup.</footer>
+</main>
+<dialog id="edit-dialog">
+  <form id="edit-form">
+    <h2>Edit player</h2>
+    <p class="hint" id="edit-game"></p>
+    <label for="edit-name">Player name</label><input id="edit-name" maxlength="60" required>
+    <div class="edit-grid">
+      <div><label for="edit-k">Kills</label><input id="edit-k" type="number" inputmode="numeric" min="0" step="1" required></div>
+      <div><label for="edit-e">Errors</label><input id="edit-e" type="number" inputmode="numeric" min="0" step="1" required></div>
+      <div><label for="edit-a">Attempts</label><input id="edit-a" type="number" inputmode="numeric" min="0" step="1" required></div>
+    </div>
+    <p class="hint">Attempts must include all kills and errors.</p>
+    <p id="edit-error" role="alert"></p>
+    <div class="line"><button type="button" id="edit-cancel">Cancel</button><button class="primary" type="submit">Save changes</button></div>
+    <button type="button" id="edit-remove" class="reset" hidden>Remove player</button>
+  </form>
+</dialog>
+</body></html>
