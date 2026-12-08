@@ -29,6 +29,7 @@ This is a static, mobile-first application built with vanilla HTML, CSS, and Jav
 
 - Prioritize fast stat entry during live games. Keep controls easy to tap and counts readable at phone widths. Preserve the in-place update path for repeated taps.
 - Keep hosting free and compatible with GitHub Pages. Preserve relative asset paths so the app works under the repository path. Avoid unnecessary frameworks and dependencies.
+- Bump script URL versions on both pages when changing which script owns shared declarations or when script initialization depends on new page markup. This keeps cached scripts from running against an incompatible version of the page.
 - Do not commit or push without the owner's approval. Test changes before deployment.
 - There is no automated test suite in this checkout. For app changes, serve the repository root locally over HTTP and open `index.html` in a browser. Use an isolated browser origin or profile for fixture data.
 - Before deployment, test repeated Kill, Error, and Attempt taps and verify player and team math. Exercise game creation, renaming and switching, roster independence, Enoch's protections, manual edits and validation, removal, reset, undo across games, and persistence after reload. Test a legacy save and check both export methods in all three scopes. Verify the layout and tap targets at phone widths.
